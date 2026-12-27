@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MasterDitto · 百變怪屋企</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
   <meta name="theme-color" content="#7E5299" />
@@ -178,6 +178,7 @@
       max-width: 100%;
       -webkit-text-size-adjust: 100%;
       overscroll-behavior-y: contain;
+      touch-action: manipulation;
     }
     body {
       min-height: 100vh;
@@ -194,8 +195,8 @@
       transform: scale(0.97);
     }
     @media (max-width: 639px) {
-      input[type="text"], input[type="url"] {
-        font-size: 16px;
+      input[type="text"], input[type="url"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
+        font-size: 16px !important;
       }
     }
     @keyframes viewFadeIn {
@@ -6712,6 +6713,17 @@ function doPost(e) {
       document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRealTimeDateRollover(); });
     }
     window.addEventListener("focus", checkRealTimeDateRollover);
+
+    // Lock iOS Safari / PWA viewport scale (prevent accidental pinch-zoom without blocking fast taps)
+    ["gesturestart", "gesturechange", "gestureend"].forEach(ev => {
+      document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener("touchstart", e => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("touchmove", e => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
 
     // Init
     BgmEngine.syncBgmUI();
